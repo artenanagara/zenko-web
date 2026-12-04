@@ -2,8 +2,8 @@
  * Class strings for raw inputs in the tutor wizard, mirroring FormField.vue so
  * fields FormField cannot express (number, select, textarea) look identical.
  *
- * The label constants below are the shared source of truth: FormField.vue and
- * core/AppSelect.vue import them from here (Nuxt auto-imports `app/utils`, and
+ * The label constants below are the shared source of truth: FormField.vue
+ * imports them from here (Nuxt auto-imports `app/utils`, and
  * this module imports nothing, so there is no cycle) instead of each keeping
  * its own copy of the class string.
  */
@@ -25,8 +25,9 @@ export const FIELD_CLASS
     + DISABLED_FIELD_CLASS
 
 /**
- * The one definition of what a field label looks like. FormField.vue and
- * AppSelect.vue read it from here rather than repeating the class string —
+ * The one definition of what a field label looks like. FormField.vue reads it
+ * from here rather than repeating the class string, and the design system's
+ * AppSelect uses the same 14.4px/600 label for md/lg —
  * three copies had already drifted (AppSelect rendered its label at 12px/700
  * while FIELD_LABEL_CLASS and FormField rendered 14.4px/600), which put two
  * label sizes in a single wizard form.
