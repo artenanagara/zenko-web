@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor'] })
+definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor', 'admin'] })
 useHead({ title: 'Sitemap & Tautan | Marketing Hub', meta: [{ name: 'robots', content: 'noindex' }] })
 const checks = [
   { label: 'Sitemap publik', detail: 'Validasi otomatis URL paket, artikel, kategori, dan profil tutor.', state: 'Belum dipantau' },

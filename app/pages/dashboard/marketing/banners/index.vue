@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor'] })
+definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor', 'admin'] })
 useHead({ title: 'Banner & Promosi | Marketing Hub', meta: [{ name: 'robots', content: 'noindex' }] })
 
 type Banner = { id: string, slot: string, title: string, description: string, buttonLabel: string, targetUrl: string, desktopImageUrl: string, mobileImageUrl: string, startsAt?: string, endsAt?: string, enabled: boolean, impressions: number, clicks: number, updatedAt: string }

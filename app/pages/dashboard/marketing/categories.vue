@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor'] })
+definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor', 'admin'] })
 useHead({ title: 'Kategori Konten | Marketing Hub', meta: [{ name: 'robots', content: 'noindex' }] })
 
 const { public: config } = useRuntimeConfig()
