@@ -10,7 +10,10 @@ export default defineNuxtPlugin(() => {
   if (typeof measurementId !== 'string' || !measurementId) return
 
   window.dataLayer = window.dataLayer || []
-  window.gtag = (...args: unknown[]) => window.dataLayer.push(args)
+  window.gtag = function gtag() {
+    // The Google tag consumes the arguments object, rather than a rest-parameter array.
+    window.dataLayer.push(arguments)
+  }
 
   const script = document.createElement('script')
   script.async = true
