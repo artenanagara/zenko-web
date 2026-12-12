@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.34.0](https://github.com/artenanagara/zenko-web/compare/v0.33.2...v0.34.0) (2026-12-12)
+
+
+### Features
+
+* open the Marketing Hub to admin and link it from the profile ([#110](https://github.com/artenanagara/zenko-web/issues/110)) ([2e93122](https://github.com/artenanagara/zenko-web/commit/2e93122a0970eac872650463e7e98b62f63dec44))
+* switch between Admin and Marketing Hub from the sidebar card ([#114](https://github.com/artenanagara/zenko-web/issues/114)) ([2fba3ba](https://github.com/artenanagara/zenko-web/commit/2fba3ba77e90c9bc67b60e04bd40971e7d886fc7))
+
 ## [0.33.2](https://github.com/artenanagara/zenko-web/compare/v0.33.1...v0.33.2) (2026-12-12)
 
 
