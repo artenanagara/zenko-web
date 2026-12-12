@@ -2,7 +2,7 @@
 definePageMeta({
   layout: 'dashboard',
   middleware: 'auth',
-  roles: ['marketing', 'editor'],
+  roles: ['marketing', 'editor', 'admin'],
 })
 
 useHead({

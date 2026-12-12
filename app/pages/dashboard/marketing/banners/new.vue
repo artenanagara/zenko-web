@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor'] })
+definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor', 'admin'] })
 useHead({ title: 'Tambah Banner | Marketing Hub', meta: [{ name: 'robots', content: 'noindex' }] })
 
 const slots = [{ value: 'hero', label: 'Hero' }, { value: 'top_bar', label: 'Top bar' }, { value: 'sidebar', label: 'Sidebar' }]
