@@ -251,10 +251,12 @@ export default defineNuxtConfig({
           href: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap',
           fetchpriority: 'high',
         },
+        // Stylesheet biasa, tanpa trik `media="print"` + `onload`: CSP kita
+        // memasang `script-src-attr 'none'`, jadi handler `onload` inline itu
+        // diblokir dan stylesheet tertahan di media print — font tidak pernah
+        // dipakai di layar. `display=swap` sudah mencegah teks tertahan.
         {
           rel: 'stylesheet',
-          media: 'print',
-          onload: "this.media='all'",
           href: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap',
         },
       ],
