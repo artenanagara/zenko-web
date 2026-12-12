@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor'] })
+definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor', 'admin'] })
 const route = useRoute(); const { public: config } = useRuntimeConfig()
 const article = ref<any>(null); const categories = ref<{ id: string, name: string }[]>([]); const pending = ref(true); const saving = ref(false); const error = ref(''); const preview = ref(false)
 const toast = useToast()

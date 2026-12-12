@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor'] })
+definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor', 'admin'] })
 useHead({ title: 'Kampanye UTM | Marketing Hub', meta: [{ name: 'robots', content: 'noindex' }] })
 interface Campaign { source: string, medium: string, campaign: string, visits: number, uniqueVisitors: number, registrations: number, checkouts: number, purchases: number }
 const { public: config } = useRuntimeConfig()

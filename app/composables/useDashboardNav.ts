@@ -268,6 +268,10 @@ export function useDashboardNav() {
     }
 
     const role = user.value?.role
+    // Admin juga boleh membuka Marketing Hub. Di sana sidebar-nya sidebar
+    // marketing, bukan sidebar admin — kalau tidak, admin melihat menu
+    // operasional di halaman konten dan tidak punya jalan ke halaman CMS lain.
+    if (role === 'admin' && route.path.startsWith('/dashboard/marketing')) return NAV_BY_ROLE.marketing
     return role && role in NAV_BY_ROLE ? NAV_BY_ROLE[role as DashboardRole] : EMPTY_NAV
   })
 }

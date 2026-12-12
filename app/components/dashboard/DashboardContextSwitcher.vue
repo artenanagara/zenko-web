@@ -33,7 +33,7 @@ const activeBimbelId = computed(() =>
 )
 
 const isMarketingHub = computed(() =>
-  (user.value?.role === 'marketing' || user.value?.role === 'editor')
+  (user.value?.role === 'marketing' || user.value?.role === 'editor' || user.value?.role === 'admin')
   && route.path.startsWith('/dashboard/marketing'),
 )
 
