@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.33.2](https://github.com/artenanagara/zenko-web/compare/v0.33.1...v0.33.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* load Google Fonts stylesheet without inline onload ([#108](https://github.com/artenanagara/zenko-web/issues/108)) ([b2eaf46](https://github.com/artenanagara/zenko-web/commit/b2eaf46093ddf8d846b3e9ebb1460674f51265e6))
+* send GA4 commands in Google tag format ([#105](https://github.com/artenanagara/zenko-web/issues/105)) ([dbdd3f5](https://github.com/artenanagara/zenko-web/commit/dbdd3f57bea7178c51062a773a588821fc25b6ac))
+
 ## [0.33.1](https://github.com/artenanagara/zenko-web/compare/v0.33.0...v0.33.1) (2026-10-01)
 
 
