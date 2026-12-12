@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor'] })
+definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor', 'admin'] })
 useHead({ title: 'Funnel Konversi | Marketing Hub', meta: [{ name: 'robots', content: 'noindex' }] })
 const { public: config } = useRuntimeConfig(); const summary = ref<Record<string, number> | null>(null)
 onMounted(async () => { try { summary.value = await useApiFetch('/marketing/analytics/summary', { baseURL: config.apiBase, credentials: 'include' }) } catch { summary.value = null } })

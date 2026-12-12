@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor'] })
+definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor', 'admin'] })
 useHead({ title: 'Pengaturan Marketing | Zenko', meta: [{ name: 'robots', content: 'noindex' }] })
 const { user, signOut } = useAuth()
 interface MarketingUser { id: string, email: string, name: string, role: 'marketing' | 'editor', verified: boolean, createdAt: number }

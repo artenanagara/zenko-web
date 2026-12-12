@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor'] })
+definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor', 'admin'] })
 useHead({ title: 'Peluang Cepat SEO | Marketing Hub', meta: [{ name: 'robots', content: 'noindex' }] })
 const opportunities = [
   { title: 'Hampir masuk halaman 1', description: 'Temukan halaman pada posisi 5–15 yang layak diperkuat dengan internal link atau pembaruan konten.' },
