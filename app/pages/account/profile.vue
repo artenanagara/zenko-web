@@ -323,7 +323,7 @@ onMounted(() => {
 
 const roleDescription = computed(() => {
   switch (user.value?.role) {
-    case 'admin': return 'Mengelola moderasi, pembayaran tutor, dan operasional Zenko.'
+    case 'admin': return 'Mengelola moderasi, pembayaran tutor, dan operasional Zenko, serta konten di Marketing Hub.'
     case 'tutor': return 'Bisa membuat, menjual, dan memantau paket tryout — sekaligus tetap bisa membeli paket seperti siswa.'
     case 'marketing': return 'Mengelola konten publik, kampanye, SEO, dan insight pertumbuhan Zenko.'
     case 'editor': return 'Membuat dan memelihara konten editorial Marketing Hub.'
@@ -601,9 +601,14 @@ async function onSignOutAllDevices() {
             :description="roleDescription"
           >
             <template #action>
-              <AppButton v-if="user.role === 'admin'" to="/dashboard/admin" variant="outline" size="sm">
-                Dashboard admin
-              </AppButton>
+              <div v-if="user.role === 'admin'" class="flex flex-col items-end gap-2 sm:flex-row">
+                <AppButton to="/dashboard/admin" variant="outline" size="sm">
+                  Dashboard admin
+                </AppButton>
+                <AppButton to="/dashboard/marketing" variant="outline" size="sm">
+                  Marketing Hub
+                </AppButton>
+              </div>
               <AppButton v-else-if="user.role === 'tutor'" to="/dashboard/tutor" variant="outline" size="sm">
                 Dashboard tutor
               </AppButton>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor'] })
+definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor', 'admin'] })
 useHead({ title: 'Artikel & Panduan | Marketing Hub', meta: [{ name: 'robots', content: 'noindex' }] })
 
 type Status = 'all' | 'draft' | 'published' | 'scheduled' | 'archived'

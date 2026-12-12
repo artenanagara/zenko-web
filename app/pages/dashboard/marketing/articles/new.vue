@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor'] })
+definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor', 'admin'] })
 useHead({ title: 'Tulis Artikel | Marketing Hub', meta: [{ name: 'robots', content: 'noindex' }] })
 const { public: config } = useRuntimeConfig()
 const categories = ref<{ id: string, name: string }[]>([])

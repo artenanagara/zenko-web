@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor'] })
+definePageMeta({ layout: 'dashboard', middleware: 'auth', roles: ['marketing', 'editor', 'admin'] })
 useHead({ title: 'Performa Produk | Marketing Hub', meta: [{ name: 'robots', content: 'noindex' }] })
 
 interface ProductAnalytics { productId: string, productSlug: string, productName: string, views: number, clicks: number, checkouts: number, purchases: number }

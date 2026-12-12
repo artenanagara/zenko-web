@@ -51,6 +51,15 @@ const dashboardLabel = computed(() =>
 )
 
 /**
+ * Admin juga boleh membuka Marketing Hub (role marketing/editor sudah
+ * mendapatkannya lewat `dashboardPath` di atas), jadi admin melihat dua pintu:
+ * Dashboard Admin dan Marketing Hub.
+ */
+const marketingPath = computed(() =>
+  props.user.role === 'admin' ? '/dashboard/marketing' : null,
+)
+
+/**
  * Pintu ke ruang kerja bimbel.
  *
  * Keanggotaan bimbel adalah dimensi terpisah dari role global, dan
@@ -276,7 +285,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
           {{ item.label }}
         </NuxtLink>
 
-        <div v-if="dashboardPath || bimbelPath" class="mt-1.5 border-t border-hairline pt-1.5">
+        <div v-if="dashboardPath || marketingPath || bimbelPath" class="mt-1.5 border-t border-hairline pt-1.5">
           <NuxtLink
             v-if="dashboardPath"
             :to="dashboardPath"
@@ -288,6 +297,19 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown)
           >
             <IconChart class="h-[1.1rem] w-[1.1rem] shrink-0" />
             {{ dashboardLabel }}
+          </NuxtLink>
+
+          <NuxtLink
+            v-if="marketingPath"
+            :to="marketingPath"
+            role="menuitem"
+            tabindex="-1"
+            class="mt-1 flex min-h-11 items-center gap-2.5 rounded-xs px-3.5 text-[0.94rem] font-medium text-muted transition-colors duration-200 first:mt-0 hover:bg-surface-alt hover:text-ink"
+            exact-active-class="bg-primary-soft font-semibold text-primary"
+            @click="close(false)"
+          >
+            <IconRocket class="h-[1.1rem] w-[1.1rem] shrink-0" />
+            Marketing Hub
           </NuxtLink>
 
           <NuxtLink
