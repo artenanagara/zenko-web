@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { SelectOption } from '~/components/core/AppSelect.vue'
 import type { AdminTutorRow } from '#shared/types/admin-directory'
 import type { TutorProductSummary } from '#shared/types/tutor-product'
 
@@ -32,6 +31,10 @@ const selectedTutorId = ref('')
 watch(() => props.product?.id, () => {
   selectedTutorId.value = ''
 })
+
+// AppSelect's option shape (the design system does not export the type from
+// its package entry point).
+type SelectOption = { value: string | number, label: string, description?: string }
 
 const tutorOptions = computed<SelectOption[]>(() =>
   props.tutors.map(tutor => ({
