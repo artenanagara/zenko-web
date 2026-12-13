@@ -207,14 +207,14 @@ onUnmounted(() => {
                  jadi artikel tanpa gambar unggahan tetap punya sampul
                  bermerek alih-alih langsung melompat dari judul ke badan
                  teks — dan sampul yang sama mengiringi artikel itu di mana
-                 pun ia muncul. Lebih rendah dari 16/9 di layar lebar: ini
-                 pengiring artikel, bukan hero yang mendorong paragraf
-                 pertama keluar layar. -->
+                 pun ia muncul. Rasionya 16/9 di semua lebar, sama dengan
+                 thumbnail di kartu: gambar yang disiapkan untuk thumbnail
+                 tampil utuh di sini, tidak terpotong atas-bawah. -->
             <MarketingArticleCover
               :article="article"
               eager
               size="page"
-              class="mt-9 aspect-16/9 w-full rounded-[20px] md:aspect-[2.4/1]"
+              class="mt-9 aspect-16/9 w-full rounded-[20px]"
             />
 
             <!-- ==========================================================
