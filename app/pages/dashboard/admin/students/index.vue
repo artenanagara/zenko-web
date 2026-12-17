@@ -5,10 +5,9 @@ import type { TableControlOption } from '~/composables/useTableControls'
 /**
  * Direktori siswa — daftar setiap akun berperan siswa. Sama seperti direktori
  * tutor: bukan antrean keputusan, tabelnya polos: cari, filter status
- * verifikasi, urutkan. Berbeda dari tutor, tidak ada halaman detail — tidak
- * ada profil atau produk untuk didalami per siswa — jadi yang perlu diketahui
- * admin harus terbaca dari barisnya sendiri: cara masuk, sudah beli apa,
- * sudah mengerjakan berapa, dan sejak kapan.
+ * verifikasi, urutkan. Barisnya merangkum cara masuk, sudah beli apa, sudah
+ * mengerjakan berapa, dan sejak kapan; nama siswa membuka halaman detailnya
+ * (order apa pun statusnya, paket dimiliki, riwayat tryout, ulasan).
  */
 definePageMeta({
   layout: 'dashboard',
@@ -232,7 +231,7 @@ async function removeStudent() {
               >{{ initial(item.name) }}</span>
 
               <span class="min-w-0">
-                <span class="block truncate font-semibold tracking-[-0.02em] text-ink">{{ item.name }}</span>
+                <NuxtLink :to="`/dashboard/admin/students/${item.id}`" class="block truncate font-semibold tracking-[-0.02em] text-ink hover:text-primary hover:underline">{{ item.name || 'Tanpa nama' }}</NuxtLink>
                 <span class="block truncate text-[0.82rem] text-muted">{{ item.email }}</span>
               </span>
             </div>
@@ -261,6 +260,7 @@ async function removeStudent() {
           </template>
           <template #cell(actions)="{ item }">
             <span class="inline-flex items-center gap-3 whitespace-nowrap">
+              <AppIconButton variant="ghost" size="sm" :to="`/dashboard/admin/students/${item.id}`" aria-label="Lihat detail siswa" ariaLabel="Lihat detail siswa" title="Lihat detail siswa"><AppIcon name="eye" :size="17" aria-hidden="true" /></AppIconButton>
               <AppIconButton variant="ghost" size="sm" :disabled="promotingId === item.id" aria-label="Jadikan tutor" ariaLabel="Jadikan tutor" title="Jadikan tutor" @click="promoteStudentById(item.id)"><AppIcon name="chalkboard-teacher" :size="17" aria-hidden="true" /></AppIconButton>
               <AppIconButton variant="ghost" size="sm" class="text-danger hover:bg-danger-soft" aria-label="Hapus siswa" ariaLabel="Hapus siswa" title="Hapus siswa" @click="openStudentDelete(item.id)"><AppIcon name="trash" :size="17" aria-hidden="true" /></AppIconButton>
             </span>

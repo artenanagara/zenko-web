@@ -17,6 +17,8 @@ import IconWallet from '~/components/icons/IconWallet.vue'
 import IconImage from '~/components/icons/IconImage.vue'
 import IconLink from '~/components/icons/IconLink.vue'
 import IconSearch from '~/components/icons/IconSearch.vue'
+import IconSeal from '~/components/icons/IconSeal.vue'
+import IconStar from '~/components/icons/IconStar.vue'
 import IconTarget from '~/components/icons/IconTarget.vue'
 import IconTableInsert from '~/components/icons/IconTableInsert.vue'
 import IconTrophy from '~/components/icons/IconTrophy.vue'
@@ -105,6 +107,7 @@ const NAV_BY_ROLE: Record<DashboardRole, DashboardNav> = {
       { label: 'Verifikasi pembayaran', to: '/dashboard/admin/payments', icon: IconReceipt, section: 'Antrean' },
       { label: 'Moderasi produk', to: '/dashboard/admin/products', icon: IconEye, section: 'Antrean' },
       { label: 'Pengajuan tutor', to: '/dashboard/admin/applications', icon: IconCheckCircle, section: 'Antrean' },
+      { label: 'Moderasi ulasan', to: '/dashboard/admin/reviews', icon: IconStar, section: 'Antrean' },
 
       // Keuangan — catatan uang, bukan antrean keputusan. Pencairan lebih dulu
       // karena ia yang ditunggu tutor, rekening bank adalah syarat yang
@@ -143,9 +146,12 @@ const NAV_BY_ROLE: Record<DashboardRole, DashboardNav> = {
       // menunggu persetujuan, jadi tidak ada satu baris pun di sana yang
       // menunggu admin — yang tersisa daftar bacaan, dan tempatnya di sini.
       { label: 'Daftar bimbel', to: '/dashboard/admin/bimbels', icon: IconHandshake, section: 'Direktori' },
+      // Cari order: untuk komplain "sudah bayar tapi paket tidak muncul".
+      { label: 'Cari order', to: '/dashboard/admin/orders', icon: IconSearch, section: 'Direktori' },
 
       { label: 'Produk saya', to: '/dashboard/admin/my-products', icon: IconGrid, section: 'Pengelolaan' },
       { label: 'Pengguna marketing', to: '/dashboard/admin/marketing-users', icon: IconUsers, section: 'Pengelolaan' },
+      { label: 'Riwayat tindakan', to: '/dashboard/admin/audit', icon: IconSeal, section: 'Pengelolaan' },
       // Admin memakai pengaturan tutor yang sama: profil publik, ulasan, dan
       // rekening bank tidak boleh punya dua implementasi yang berbeda.
       { label: 'Pengaturan', to: '/dashboard/tutor/settings', icon: IconSettings, section: 'Pengelolaan' },
