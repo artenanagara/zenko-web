@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.0](https://github.com/artenanagara/zenko-web/compare/v0.34.0...v0.35.0) (2026-12-17)
+
+
+### Features
+
+* add admin finance report, package sharing and admin visibility pages ([#118](https://github.com/artenanagara/zenko-web/issues/118)) ([f7585cd](https://github.com/artenanagara/zenko-web/commit/f7585cd6a0a39a90848ab93533d2c740d91491d8))
+
 ## [0.34.0](https://github.com/artenanagara/zenko-web/compare/v0.33.2...v0.34.0) (2026-12-13)
 
 
