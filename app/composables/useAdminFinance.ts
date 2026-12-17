@@ -1,5 +1,7 @@
 import type {
   FinanceBimbelRow,
+  FinanceExportReport,
+  FinanceUnpaidOrderRow,
   FinanceBuyerRow,
   FinancePackageRow,
   FinanceRangeQuery,
@@ -100,4 +102,40 @@ export function useAdminFinanceBuyers(slug: Ref<string>) {
     [],
     'Daftar pembeli belum berhasil dimuat.',
   )
+}
+
+export function useAdminFinanceUnpaid() {
+  return useFinanceResource<FinanceUnpaidOrderRow[]>(
+    () => '/admin/finance/unpaid', [], 'Order belum lunas belum berhasil dimuat.')
+}
+
+/** Display names for payment_channel values; unknown ones show raw. */
+export const FINANCE_CHANNEL_LABEL: Record<string, string> = {
+  doku_qris: 'QRIS otomatis (DOKU)',
+  manual_qris: 'QRIS manual',
+}
+
+/**
+ * Downloads one report as CSV. Fetched rather than linked: the session
+ * cookie lives on the API origin, and a fetch with credentials is the one
+ * path that carries it the same way every other admin call does.
+ */
+export async function downloadFinanceCsv(report: FinanceExportReport, range: FinanceRangeQuery): Promise<void> {
+  const { public: config } = useRuntimeConfig()
+  // Plain $fetch: useApiFetch is typed for JSON responses, and a GET needs
+  // none of the CSRF handling it adds.
+  const blob = await $fetch<Blob>('/admin/finance/export', {
+    baseURL: config.apiBase,
+    credentials: 'include',
+    query: { report, from: range.from, to: range.to },
+    responseType: 'blob',
+  })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `zenko-${report}-${range.from}_${range.to}.csv`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

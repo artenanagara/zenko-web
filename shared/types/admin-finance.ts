@@ -32,7 +32,31 @@ export interface FinanceSummary {
   liabilities: { held: number, available: number }
   revenue: number
   daily: { date: string, orders: number, gross: number, bimbelAmount: number }[]
+  channels: { channel: string, orders: number, collected: number }[]
+  unpaid: {
+    pendingCount: number
+    pendingAmount: number
+    verifyingCount: number
+    verifyingAmount: number
+    expiredCount: number
+    expiredAmount: number
+  }
 }
+
+export interface FinanceUnpaidOrderRow {
+  invoice: string
+  createdAt: number
+  expiresAt: number | null
+  status: 'pending' | 'verifying' | 'expired'
+  buyerName: string
+  buyerEmail: string
+  items: string
+  amount: number
+  paymentChannel: string
+}
+
+/** Reports GET /admin/finance/export can produce. */
+export type FinanceExportReport = 'orders' | 'packages' | 'sellers' | 'bimbel' | 'unpaid'
 
 export interface FinancePackageRow {
   slug: string
