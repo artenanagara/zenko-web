@@ -435,6 +435,13 @@ async function decide(approve: boolean, reason?: string) {
         <TutorQuestionSummaryTable :sections="[openSection]" />
       </DashboardPanel>
 
+      <!-- Statistik tryout — hanya produk single yang pernah tayang punya
+           pengerjaan; bundel dikerjakan lewat paket isinya. -->
+      <AdminTryoutStatsPanel
+        v-if="detail.type === 'single' && (detail.status === 'live' || detail.status === 'archived')"
+        :product-id="detail.id"
+      />
+
       <!-- Sticky action bar — only while the product still awaits a decision. -->
       <div
         v-if="inReview"
