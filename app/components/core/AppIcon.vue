@@ -24,6 +24,10 @@ import PhClock from '@phosphor-icons/vue/dist/icons/PhClock.vue'
 import PhCode from '@phosphor-icons/vue/dist/icons/PhCode.vue'
 import PhCodeSimple from '@phosphor-icons/vue/dist/icons/PhCodeSimple.vue'
 import PhCopy from '@phosphor-icons/vue/dist/icons/PhCopy.vue'
+import PhFacebookLogo from '@phosphor-icons/vue/dist/icons/PhFacebookLogo.vue'
+import PhShareNetwork from '@phosphor-icons/vue/dist/icons/PhShareNetwork.vue'
+import PhTelegramLogo from '@phosphor-icons/vue/dist/icons/PhTelegramLogo.vue'
+import PhXLogo from '@phosphor-icons/vue/dist/icons/PhXLogo.vue'
 import PhCrown from '@phosphor-icons/vue/dist/icons/PhCrown.vue'
 import PhCurrencyCircleDollar from '@phosphor-icons/vue/dist/icons/PhCurrencyCircleDollar.vue'
 import PhDownloadSimple from '@phosphor-icons/vue/dist/icons/PhDownloadSimple.vue'
@@ -118,7 +122,8 @@ const ICONS: Record<string, any> = {
   'chart-bar': PhChartBar, 'chalkboard-teacher': PhChalkboardTeacher, 'chat-circle-text': PhChatCircleText,
   check: PhCheck, 'check-circle': PhCheckCircle, clock: PhClock, code: PhCode, 'code-simple': PhCodeSimple,
   copy: PhCopy, crown: PhCrown, 'currency-circle-dollar': PhCurrencyCircleDollar, 'download-simple': PhDownloadSimple,
-  ear: PhEar, 'envelope-simple': PhEnvelopeSimple, eye: PhEye, 'file-csv': PhFileCsv,
+  ear: PhEar, 'facebook-logo': PhFacebookLogo, 'share-network': PhShareNetwork,
+  'telegram-logo': PhTelegramLogo, 'x-logo': PhXLogo, 'envelope-simple': PhEnvelopeSimple, eye: PhEye, 'file-csv': PhFileCsv,
   'file-doc': PhFileDoc, 'file-text': PhFileText, files: PhFiles, 'folder-lock': PhFolderLock, globe: PhGlobe,
   'graduation-cap': PhGraduationCap, handshake: PhHandshake, highlighter: PhHighlighter,
   'hourglass-medium': PhHourglassMedium, image: PhImage, info: PhInfo, 'instagram-logo': PhInstagramLogo,

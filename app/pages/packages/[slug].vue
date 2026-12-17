@@ -385,6 +385,12 @@ useHead({
               >
                 Coba 5 soal gratis
               </AppButton>
+              <PackageShareButton
+                :slug="detail.slug"
+                :title="detail.title"
+                :product-id="detail.id"
+                :price="detail.price"
+              />
             </div>
 
             <dl class="mt-6 grid gap-3 border-t border-line pt-6 text-[0.92rem]">
