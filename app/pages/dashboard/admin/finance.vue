@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { LinePoint } from '~/components/dashboard/DashboardLineChart.vue'
-import type { FinancePackageRow, FinanceRangeQuery } from '#shared/types/admin-finance'
+import type { FinanceExportReport, FinancePackageRow, FinanceRangeQuery, FinanceUnpaidOrderRow } from '#shared/types/admin-finance'
 import type { FinancePreset } from '~/composables/useAdminFinance'
 
 /**
@@ -73,6 +73,8 @@ const summary = useAdminFinanceSummary()
 const packages = useAdminFinancePackages()
 const sellers = useAdminFinanceSellers()
 const bimbel = useAdminFinanceBimbel()
+const unpaid = useAdminFinanceUnpaid()
+const toast = useToast()
 
 const loaded = ref(false)
 
@@ -83,6 +85,7 @@ async function loadAll() {
     packages.load(range.value),
     sellers.load(range.value),
     bimbel.load(range.value),
+    unpaid.load(range.value),
   ])
   loaded.value = true
 }
@@ -95,6 +98,7 @@ const s = computed(() => summary.data.value)
 const TABS = [
   { id: 'ringkasan', label: 'Ringkasan' },
   { id: 'paket', label: 'Penjualan per paket' },
+  { id: 'belum-lunas', label: 'Order belum lunas' },
   { id: 'penjual', label: 'Saldo tutor & bimbel' },
   { id: 'bimbel', label: 'Langganan bimbel' },
 ]
@@ -172,6 +176,99 @@ function formatRupiahShort(value: number): string {
 }
 
 /* --------------------------------------------------------------------------
+ * Export CSV
+ * ------------------------------------------------------------------------ */
+
+const exporting = ref<FinanceExportReport | ''>('')
+
+async function exportCsv(report: FinanceExportReport) {
+  if (rangeInvalid.value || exporting.value) return
+  exporting.value = report
+  try {
+    await downloadFinanceCsv(report, range.value)
+  }
+  catch (cause) {
+    toast.show({
+      title: 'CSV belum berhasil diunduh',
+      description: tutorApiMessage(cause, 'Coba lagi sebentar lagi.'),
+      appearance: 'error',
+    })
+  }
+  finally {
+    exporting.value = ''
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Kanal bayar & order belum lunas
+ * ------------------------------------------------------------------------ */
+
+const channelRows = computed(() => {
+  const v = s.value
+  if (!v) return []
+  const total = v.channels.reduce((sum, c) => sum + c.collected, 0)
+  return v.channels.map(c => ({
+    ...c,
+    label: CHANNEL_LABEL[c.channel] ?? c.channel,
+    percent: total > 0 ? Math.round((c.collected / total) * 100) : 0,
+  }))
+})
+
+const UNPAID_STATUS: Record<FinanceUnpaidOrderRow['status'], { label: string, tone: 'warning' | 'brand' | 'danger' }> = {
+  pending: { label: 'Menunggu bayar', tone: 'warning' },
+  verifying: { label: 'Menunggu verifikasi', tone: 'brand' },
+  expired: { label: 'Kedaluwarsa', tone: 'danger' },
+}
+
+const unpaidRowsSummary = computed(() => {
+  const u = s.value?.unpaid
+  if (!u) return []
+  return [
+    { key: 'pending' as const, count: u.pendingCount, amount: u.pendingAmount },
+    { key: 'verifying' as const, count: u.verifyingCount, amount: u.verifyingAmount },
+    { key: 'expired' as const, count: u.expiredCount, amount: u.expiredAmount },
+  ]
+})
+
+/**
+ * Seberapa banyak order yang dibuat pada periode ini akhirnya lunas — order
+ * lunas dihitung dari tanggal bayar dan yang belum lunas dari tanggal dibuat,
+ * jadi ini perkiraan, cukup untuk melihat tren gagal bayar.
+ */
+const conversionLabel = computed(() => {
+  const v = s.value
+  if (!v) return ''
+  const paid = v.marketplace.orders
+  const total = paid + v.unpaid.pendingCount + v.unpaid.verifyingCount + v.unpaid.expiredCount
+  if (total === 0) return ''
+  return `${Math.round((paid / total) * 100)}% order lunas`
+})
+
+const unpaidStatusFilter = ref<'all' | FinanceUnpaidOrderRow['status']>('all')
+const UNPAID_FILTER_OPTIONS = [
+  { value: 'all', label: 'Semua status' },
+  { value: 'expired', label: 'Kedaluwarsa' },
+  { value: 'pending', label: 'Menunggu bayar' },
+  { value: 'verifying', label: 'Menunggu verifikasi' },
+]
+const unpaidRows = computed(() => unpaidStatusFilter.value === 'all'
+  ? unpaid.data.value
+  : unpaid.data.value.filter(o => o.status === unpaidStatusFilter.value))
+
+const unpaidColumns = [
+  { key: 'invoice', label: 'Invoice' },
+  { key: 'buyerName', label: 'Pembeli' },
+  { key: 'items', label: 'Paket' },
+  { key: 'createdAt', label: 'Dibuat' },
+  { key: 'status', label: 'Status' },
+  { key: 'amount', label: 'Nominal', align: 'right' as const },
+]
+
+function unpaidStatus(status: FinanceUnpaidOrderRow['status']) {
+  return UNPAID_STATUS[status]
+}
+
+/* --------------------------------------------------------------------------
  * Penjualan per paket + pembeli
  * ------------------------------------------------------------------------ */
 
@@ -219,10 +316,7 @@ async function openBuyers(slug: string) {
   await buyers.load(range.value)
 }
 
-const CHANNEL_LABEL: Record<string, string> = {
-  doku_qris: 'QRIS otomatis',
-  manual_qris: 'QRIS manual',
-}
+const CHANNEL_LABEL = FINANCE_CHANNEL_LABEL
 
 /* --------------------------------------------------------------------------
  * Penjual
@@ -286,6 +380,17 @@ const anyError = computed(() =>
         <p class="pb-2 text-[0.86rem] text-muted">
           {{ rangeLabel }} · waktu WIB
         </p>
+        <AppButton
+          variant="outline"
+          size="sm"
+          class="mb-1 sm:ml-auto"
+          :loading="exporting === 'orders'"
+          :disabled="rangeInvalid || Boolean(exporting)"
+          @click="exportCsv('orders')"
+        >
+          <AppIcon name="file-csv" :size="16" aria-hidden="true" />
+          Unduh semua transaksi (CSV)
+        </AppButton>
       </div>
       <AppInlineMessage v-if="rangeInvalid" type="error" class="mt-3">
         Tanggal akhir harus sama atau setelah tanggal awal.
@@ -365,11 +470,54 @@ const anyError = computed(() =>
             </p>
           </DashboardPanel>
         </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+          <DashboardPanel title="Per kanal bayar" description="Order lunas pada periode ini, menurut cara pembeli membayar.">
+            <p v-if="channelRows.length === 0" class="py-4 text-center text-muted">Belum ada order lunas.</p>
+            <ul v-else class="grid gap-4">
+              <li v-for="c in channelRows" :key="c.channel" class="grid gap-1.5">
+                <div class="flex items-baseline justify-between gap-4">
+                  <span class="font-semibold text-ink">{{ c.label }}</span>
+                  <span class="font-semibold whitespace-nowrap tabular-nums">{{ formatRupiah(c.collected) }}</span>
+                </div>
+                <div class="h-2 overflow-hidden rounded-pill bg-surface-alt" aria-hidden="true">
+                  <div class="h-full rounded-pill bg-primary" :style="{ width: `${c.percent}%` }" />
+                </div>
+                <span class="text-[0.8rem] text-muted">{{ c.orders }} order · {{ c.percent }}% dari uang masuk</span>
+              </li>
+            </ul>
+          </DashboardPanel>
+
+          <DashboardPanel title="Order belum lunas" :description="conversionLabel ? `Order yang dibuat pada periode ini · ${conversionLabel}` : 'Order yang dibuat pada periode ini.'">
+            <dl class="grid">
+              <div
+                v-for="row in unpaidRowsSummary"
+                :key="row.key"
+                class="flex items-center justify-between gap-4 border-b border-hairline py-3 last:border-b-0"
+              >
+                <dt class="flex items-center gap-2">
+                  <DashboardBadge :tone="unpaidStatus(row.key).tone">{{ unpaidStatus(row.key).label }}</DashboardBadge>
+                  <span class="text-[0.86rem] text-muted">{{ row.count }} order</span>
+                </dt>
+                <dd class="font-semibold whitespace-nowrap tabular-nums">{{ formatRupiah(row.amount) }}</dd>
+              </div>
+            </dl>
+            <button type="button" class="mt-3 text-[0.86rem] font-semibold text-primary hover:underline" @click="activeTab = 'belum-lunas'">
+              Lihat daftarnya
+            </button>
+          </DashboardPanel>
+        </div>
       </div>
 
       <!-- Per paket -->
       <div v-show="activeTab === 'paket'" id="panel-paket" role="tabpanel" aria-labelledby="tab-paket" class="min-w-0">
         <DashboardPanel title="Penjualan per paket" description="Klik “Lihat” untuk melihat siapa saja pembelinya.">
+          <template #action>
+            <AppButton variant="outline" size="sm" :loading="exporting === 'packages'" :disabled="rangeInvalid || Boolean(exporting)" @click="exportCsv('packages')">
+              <AppIcon name="file-csv" :size="16" aria-hidden="true" />
+              Unduh CSV
+            </AppButton>
+          </template>
           <div class="grid gap-4">
             <AppInput
               id="finance-package-search"
@@ -403,12 +551,60 @@ const anyError = computed(() =>
         </DashboardPanel>
       </div>
 
+      <!-- Order belum lunas -->
+      <div v-show="activeTab === 'belum-lunas'" id="panel-belum-lunas" role="tabpanel" aria-labelledby="tab-belum-lunas" class="min-w-0">
+        <DashboardPanel
+          title="Order belum lunas"
+          description="Order paket yang dibuat pada periode ini tapi belum dibayar, masih menunggu verifikasi, atau sudah kedaluwarsa."
+        >
+          <template #action>
+            <AppButton variant="outline" size="sm" :loading="exporting === 'unpaid'" :disabled="rangeInvalid || Boolean(exporting)" @click="exportCsv('unpaid')">
+              <AppIcon name="file-csv" :size="16" aria-hidden="true" />
+              Unduh CSV
+            </AppButton>
+          </template>
+          <div class="grid gap-4">
+            <div class="w-full sm:w-56">
+              <AppSelect id="finance-unpaid-status" v-model="unpaidStatusFilter" label="Status" :options="UNPAID_FILTER_OPTIONS" />
+            </div>
+            <AppInlineMessage v-if="unpaid.error.value" type="error">{{ unpaid.error.value }}</AppInlineMessage>
+            <AppEmptyState
+              v-else-if="unpaidRows.length === 0"
+              title="Tidak ada order belum lunas"
+              description="Semua order pada periode ini sudah dibayar."
+            />
+            <DashboardTable v-else :columns="unpaidColumns" :data="unpaidRows" primary-key="invoice">
+              <template #cell(invoice)="{ item }">
+                <span class="block font-semibold text-ink tabular-nums">{{ item.invoice }}</span>
+                <span class="block text-[0.8rem] text-muted">{{ CHANNEL_LABEL[item.paymentChannel] ?? item.paymentChannel }}</span>
+              </template>
+              <template #cell(buyerName)="{ item }">
+                <span class="block font-semibold text-ink">{{ item.buyerName || 'Tanpa nama' }}</span>
+                <span class="block text-[0.82rem] text-muted">{{ item.buyerEmail || 'Akun terhapus' }}</span>
+              </template>
+              <template #cell(items)="{ value }"><span class="block max-w-64">{{ value }}</span></template>
+              <template #cell(createdAt)="{ value }"><span class="whitespace-nowrap">{{ formatDateTime(value) }}</span></template>
+              <template #cell(status)="{ item }">
+                <DashboardBadge :tone="unpaidStatus(item.status).tone">{{ unpaidStatus(item.status).label }}</DashboardBadge>
+              </template>
+              <template #cell(amount)="{ value }"><span class="font-semibold tabular-nums">{{ formatRupiah(value) }}</span></template>
+            </DashboardTable>
+          </div>
+        </DashboardPanel>
+      </div>
+
       <!-- Penjual -->
       <div v-show="activeTab === 'penjual'" id="panel-penjual" role="tabpanel" aria-labelledby="tab-penjual" class="min-w-0">
         <DashboardPanel
           title="Saldo tutor & bimbel"
           description="Pendapatan dihitung untuk periode terpilih; kolom saldo menunjukkan posisi per hari ini."
         >
+          <template #action>
+            <AppButton variant="outline" size="sm" :loading="exporting === 'sellers'" :disabled="rangeInvalid || Boolean(exporting)" @click="exportCsv('sellers')">
+              <AppIcon name="file-csv" :size="16" aria-hidden="true" />
+              Unduh CSV
+            </AppButton>
+          </template>
           <AppInlineMessage v-if="sellers.error.value" type="error">{{ sellers.error.value }}</AppInlineMessage>
           <AppEmptyState
             v-else-if="sellers.data.value.length === 0"
@@ -435,6 +631,12 @@ const anyError = computed(() =>
       <!-- Bimbel -->
       <div v-show="activeTab === 'bimbel'" id="panel-bimbel" role="tabpanel" aria-labelledby="tab-bimbel" class="min-w-0">
         <DashboardPanel title="Langganan bimbel" description="Faktur langganan SaaS bimbel yang lunas pada periode ini.">
+          <template #action>
+            <AppButton variant="outline" size="sm" :loading="exporting === 'bimbel'" :disabled="rangeInvalid || Boolean(exporting)" @click="exportCsv('bimbel')">
+              <AppIcon name="file-csv" :size="16" aria-hidden="true" />
+              Unduh CSV
+            </AppButton>
+          </template>
           <AppInlineMessage v-if="bimbel.error.value" type="error">{{ bimbel.error.value }}</AppInlineMessage>
           <AppEmptyState
             v-else-if="bimbel.data.value.length === 0"
