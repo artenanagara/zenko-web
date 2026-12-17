@@ -111,6 +111,9 @@ const NAV_BY_ROLE: Record<DashboardRole, DashboardNav> = {
       // melayaninya, dan tagihan bimbel menutup daftar: tidak ada yang
       // menunggu di sana, ia dibuka untuk mencari tahu di mana posisi
       // langganan sebuah bimbel.
+      // Laporan membuka bagian ini: ia jawaban "uangnya berapa", dan sisa
+      // menu di bawahnya adalah buku-buku yang angkanya ia rangkum.
+      { label: 'Laporan keuangan', to: '/dashboard/admin/finance', icon: IconChart, section: 'Keuangan' },
       { label: 'Pencairan', to: '/dashboard/admin/payouts', icon: IconWallet, section: 'Keuangan' },
       {
         label: 'Rekening bank',
