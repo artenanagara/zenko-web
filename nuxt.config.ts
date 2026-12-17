@@ -100,7 +100,7 @@ export default defineNuxtConfig({
   //
   // The @artenanagara/zenko-design-system entries come first so `~/components` registers
   // last and wins any name collision (this app already hand-rolls its own
-  // AppSelect/AppCalendar/AppIcon/etc. — those must keep resolving to the
+  // AppCalendar/AppIcon/etc. — those must keep resolving to the
   // local, marketplace-tuned version, not the design system's generic one).
   // Listing the design system's own dirs here also resolves the internal
   // cross-references its components make to each other (e.g. AppButton uses
@@ -110,14 +110,14 @@ export default defineNuxtConfig({
     {
       path: designSystemComponentsDir('core'),
       pathPrefix: false,
-      // These 12 names already exist as marketplace-tuned local components
-      // (different prop shapes in some cases, e.g. AppButton's variant enum)
+      // These 11 names already exist as marketplace-tuned local components
+      // (different prop shapes in some cases)
       // — excluding them here (rather than letting them lose a same-name
       // registration race) keeps the console warning-free and makes the
       // "local always wins" rule explicit instead of implicit in ordering.
       ignore: [
-        '**/AppButton.vue', '**/AppCalendar.vue', '**/AppDateTimePicker.vue', '**/AppDropdownMenu.vue',
-        '**/AppIcon.vue', '**/AppRange.vue', '**/AppSectionMessage.vue', '**/AppSelect.vue', '**/AppTimePicker.vue',
+        '**/AppCalendar.vue', '**/AppDateTimePicker.vue', '**/AppDropdownMenu.vue',
+        '**/AppIcon.vue', '**/AppRange.vue', '**/AppSectionMessage.vue', '**/AppTimePicker.vue',
         '**/BrandIcon.vue', '**/BrandMark.vue', '**/FormField.vue', '**/PackageCard.vue',
       ],
     },
