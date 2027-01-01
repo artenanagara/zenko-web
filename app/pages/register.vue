@@ -11,7 +11,7 @@ useHead({
 })
 
 const { signInWithGoogle, registerWithEmail } = useAuth()
-const { submitWithToken } = useTurnstile()
+const { isUnverified, submitWithToken } = useTurnstile()
 
 const form = reactive({
   name: '',
@@ -167,7 +167,7 @@ async function onSubmit() {
 
           <TurnstileWidget ref="turnstile" action="register" />
 
-          <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting">
+          <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting || isUnverified">
             {{ isSubmitting ? 'Memproses…' : 'Buat akun' }}
           </AppButton>
         </form>

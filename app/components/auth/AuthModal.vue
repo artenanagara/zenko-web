@@ -16,7 +16,7 @@ const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ signedIn: [] }>()
 
 const { signInWithGoogle, signInWithEmail } = useAuth()
-const { submitWithToken } = useTurnstile()
+const { isUnverified, submitWithToken } = useTurnstile()
 
 const form = reactive({
   email: '',
@@ -142,7 +142,7 @@ async function onSubmit() {
 
       <TurnstileWidget ref="turnstile" action="login" />
 
-      <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting">
+      <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting || isUnverified">
         {{ isSubmitting ? 'Memproses…' : 'Masuk' }}
       </AppButton>
     </form>

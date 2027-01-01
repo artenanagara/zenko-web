@@ -12,7 +12,7 @@ useHead({
 
 const route = useRoute()
 const { resetPassword } = useAccountRecovery()
-const { submitWithToken } = useTurnstile()
+const { isUnverified, submitWithToken } = useTurnstile()
 
 type Status = 'form' | 'success' | 'invalid' | 'blocked'
 
@@ -126,7 +126,7 @@ async function onSubmit() {
 
       <TurnstileWidget ref="turnstile" action="reset-password" />
 
-      <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting">
+      <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting || isUnverified">
         {{ isSubmitting ? 'Menyimpan…' : 'Simpan kata sandi' }}
       </AppButton>
     </form>

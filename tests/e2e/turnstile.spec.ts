@@ -15,8 +15,7 @@ import {
 
 const REJECTED_MESSAGE = 'Verifikasi keamanan gagal. Muat ulang halaman lalu coba lagi.'
 const LOAD_FAILED_MESSAGE = 'Verifikasi keamanan gagal dimuat.'
-const UNFINISHED_MESSAGE = 'Verifikasi keamanan belum selesai.'
-const NEEDS_INTERACTION_MESSAGE = 'Selesaikan verifikasi keamanan dulu, lalu kirim lagi.'
+const CHALLENGE_FAILED_MESSAGE = 'Verifikasi keamanan belum berhasil.'
 
 interface FakeAnswer { status: number, body: unknown }
 
@@ -151,15 +150,34 @@ test.describe('Turnstile with a site key', () => {
     await expect.poll(() => bodies[0]?.turnstileToken).toBe('token-2')
   })
 
+  test('the button stays disabled until the visible challenge is solved', async ({ page }) => {
+    await stubTurnstileScript(page, 'interactive')
+    const bodies = await recordRequests(page, '/auth/login', WRONG_PASSWORD)
+    await gotoHydrated(page, '/masuk')
+    const submit = page.getByRole('button', { name: 'Masuk', exact: true })
+
+    await page.getByLabel('Email').fill('siswa@example.com')
+    await page.getByLabel('Kata sandi', { exact: true }).fill('password123')
+    await expect(submit).toBeDisabled()
+    await page.getByLabel('Kata sandi', { exact: true }).press('Enter')
+    expect(bodies).toHaveLength(0)
+
+    await solveChallenge(page)
+    await expect(submit).toBeEnabled()
+    await submit.click()
+
+    await expect.poll(() => bodies[0]?.turnstileToken).toBe('token-1')
+    await expect(page.getByText('Email atau kata sandi tidak cocok.')).toBeVisible()
+    await expect(submit).toBeDisabled()
+  })
+
   test('a blocked script shows why, and retrying recovers the form', async ({ page }) => {
     await blockTurnstileScript(page)
     const bodies = await recordRequests(page, '/auth/login', WRONG_PASSWORD)
     await gotoHydrated(page, '/masuk')
-    await submitLogin(page)
 
     await expect(page.getByRole('alert')).toContainText(LOAD_FAILED_MESSAGE)
-    await expect(page.getByRole('button', { name: 'Masuk', exact: true })).toBeEnabled()
-    expect(bodies).toHaveLength(0)
+    await expect(page.getByRole('button', { name: 'Masuk', exact: true })).toBeDisabled()
 
     await unblockTurnstileScript(page)
     await page.getByRole('button', { name: 'Coba lagi' }).press('Enter')
@@ -169,42 +187,12 @@ test.describe('Turnstile with a site key', () => {
     await expect.poll(() => bodies[0]?.turnstileToken).toBe('token-1')
   })
 
-  test('an unanswered challenge keeps the button busy, then says what to do', async ({ page }) => {
-    await stubTurnstileScript(page, 'silent')
-    const bodies = await recordRequests(page, '/auth/login', WRONG_PASSWORD)
-    await gotoHydrated(page, '/masuk')
-
-    await submitLogin(page)
-
-    await expect(page.getByRole('button', { name: 'Menyiapkan akunmu…' })).toBeDisabled()
-    await expect(page.getByRole('alert')).toContainText(UNFINISHED_MESSAGE, { timeout: 15_000 })
-    await expect(page.getByRole('button', { name: 'Masuk', exact: true })).toBeEnabled()
-    expect(bodies).toHaveLength(0)
-  })
-
-  test('a failed challenge is reported without waiting for the timeout', async ({ page }) => {
+  test('a failed challenge says so and keeps the button disabled', async ({ page }) => {
     await stubTurnstileScript(page, 'error')
     await gotoHydrated(page, '/masuk')
 
-    await submitLogin(page)
-
-    await expect(page.getByRole('alert')).toContainText(UNFINISHED_MESSAGE)
-  })
-
-  test('a visible challenge has to be solved before the form is sent', async ({ page }) => {
-    await stubTurnstileScript(page, 'interactive')
-    const bodies = await recordRequests(page, '/auth/login', WRONG_PASSWORD)
-    await gotoHydrated(page, '/masuk')
-
-    await submitLogin(page)
-    await expect(page.getByRole('alert')).toContainText(NEEDS_INTERACTION_MESSAGE)
-    expect(bodies).toHaveLength(0)
-
-    await solveChallenge(page)
-    await expect(page.getByText(NEEDS_INTERACTION_MESSAGE)).toBeHidden()
-    await submitLogin(page)
-
-    await expect.poll(() => bodies[0]?.turnstileToken).toBe('token-1')
+    await expect(page.getByRole('alert')).toContainText(CHALLENGE_FAILED_MESSAGE)
+    await expect(page.getByRole('button', { name: 'Masuk', exact: true })).toBeDisabled()
   })
 
   test('the login modal renders the widget on open and removes it on close', async ({ page }) => {

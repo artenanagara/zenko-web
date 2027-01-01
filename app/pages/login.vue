@@ -17,7 +17,7 @@ useHead({
 })
 
 const { signInWithGoogle, signInWithEmail } = useAuth()
-const { submitWithToken } = useTurnstile()
+const { isUnverified, submitWithToken } = useTurnstile()
 const route = useRoute()
 const hostname = import.meta.server
   ? useRequestHeaders(['host']).host?.split(':')[0] ?? ''
@@ -160,7 +160,7 @@ async function onSubmit() {
 
           <TurnstileWidget ref="turnstile" action="login" />
 
-          <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting">
+          <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting || isUnverified">
             {{ isSubmitting ? 'Menyiapkan akunmu…' : 'Masuk' }}
           </AppButton>
         </form>
