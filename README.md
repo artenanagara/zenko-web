@@ -54,6 +54,7 @@ environment `production`.
 | ------------------------- | ------------------------------ | ----------------------------------- |
 | `NUXT_PUBLIC_APP_VERSION` | versi dari `package.json`      | Versi build untuk diagnosis         |
 | `NUXT_PUBLIC_API_BASE`    | `http://localhost:8080/api/v1` | Base URL zenko-api                  |
+| `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | kosong                  | Site key Cloudflare Turnstile untuk form akun; kosong = mati |
 
 Dibaca lewat `runtimeConfig.public` di `nuxt.config.ts`, jadi bisa diganti saat
 runtime tanpa build ulang.

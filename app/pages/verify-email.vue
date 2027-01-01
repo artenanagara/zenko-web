@@ -15,6 +15,7 @@ useHead({
 const route = useRoute()
 const { user } = useAuth()
 const { verifyEmail, resendVerification } = useAccountRecovery()
+const { submitWithToken } = useTurnstile()
 const { remaining, isCoolingDown, start: startCooldown } = useCooldown()
 
 /**
@@ -114,7 +115,8 @@ async function onResend() {
   isResending.value = true
 
   try {
-    const result = await resendVerification(address.value)
+    const result = await submitWithToken((token) =>
+      resendVerification(address.value, '', token))
 
     if (!result.ok) {
       noticeTone.value = result.reason === 'not-connected' ? 'warning' : 'error'
@@ -224,6 +226,8 @@ function readQuery(raw: unknown): string {
           <li>• Kirim ulang kalau lewat beberapa menit.</li>
         </ul>
       </div>
+
+      <TurnstileWidget ref="turnstile" action="resend-verification" />
 
       <button
         type="button"
