@@ -11,7 +11,7 @@ useHead({
 })
 
 const { requestPasswordReset } = useAccountRecovery()
-const { submitWithToken } = useTurnstile()
+const { isUnverified, submitWithToken } = useTurnstile()
 const { remaining, isCoolingDown, start: startCooldown } = useCooldown()
 
 const email = ref('')
@@ -98,7 +98,7 @@ function editAddress() {
 
       <TurnstileWidget ref="turnstile" action="forgot-password" />
 
-      <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting">
+      <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting || isUnverified">
         {{ isSubmitting ? 'Mengirim…' : 'Kirim tautan reset' }}
       </AppButton>
     </form>
@@ -142,7 +142,7 @@ function editAddress() {
       <div class="flex flex-col gap-3 sm:flex-row">
         <AppButton
           class="w-full sm:flex-1"
-          :disabled="isCoolingDown || isSubmitting"
+          :disabled="isCoolingDown || isSubmitting || isUnverified"
           @click="onResend"
         >
           <template v-if="isSubmitting">Mengirim…</template>

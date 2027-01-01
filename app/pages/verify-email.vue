@@ -15,7 +15,7 @@ useHead({
 const route = useRoute()
 const { user } = useAuth()
 const { verifyEmail, resendVerification } = useAccountRecovery()
-const { submitWithToken } = useTurnstile()
+const { isUnverified, submitWithToken } = useTurnstile()
 const { remaining, isCoolingDown, start: startCooldown } = useCooldown()
 
 /**
@@ -232,7 +232,7 @@ function readQuery(raw: unknown): string {
       <button
         type="button"
         class="inline-flex min-h-12 w-full items-center justify-center rounded-xs border border-line font-semibold transition-colors duration-200 ease-smooth hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-50"
-        :disabled="isCoolingDown || isResending"
+        :disabled="isCoolingDown || isResending || isUnverified"
         @click="onResend"
       >
         <template v-if="isResending">Mengirim…</template>
