@@ -14,7 +14,7 @@
  * only calls here that never carry a `token`.
  */
 
-export type RecoveryFailure = 'not-connected' | 'invalid-token' | 'error'
+export type RecoveryFailure = 'not-connected' | 'invalid-token' | 'security' | 'error'
 
 export type RecoveryResult =
   | { ok: true }
@@ -41,6 +41,13 @@ const INVALID_TOKEN_MESSAGE =
 
 const EXPIRED_CODE_MESSAGE = 'Kode verifikasi sudah kedaluwarsa, minta kode baru.'
 
+/**
+ * How zenko-api's Turnstile rejection starts. It shares status 400 with a bad
+ * reset link and carries no error code, so the text is all there is to tell
+ * them apart.
+ */
+const SECURITY_REJECTION_PREFIX = 'Verifikasi keamanan'
+
 const GENERIC_ERROR_MESSAGE = 'Server belum bisa dihubungi. Coba lagi sebentar lagi.'
 
 export function useAccountRecovery() {
@@ -48,7 +55,7 @@ export function useAccountRecovery() {
 
   async function post(
     path: string,
-    body: Record<string, string>,
+    body: Record<string, string | undefined>,
     enabled: boolean,
   ): Promise<RecoveryResult> {
     if (!enabled) {
@@ -73,12 +80,12 @@ export function useAccountRecovery() {
    * The server's answer deliberately doesn't reveal whether the email is
    * registered — distinguishing would turn this form into an account oracle.
    */
-  function requestPasswordReset(email: string) {
-    return post('/auth/password/forgot', { email }, config.passwordResetEnabled)
+  function requestPasswordReset(email: string, turnstileToken?: string) {
+    return post('/auth/password/forgot', { email, turnstileToken }, config.passwordResetEnabled)
   }
 
-  function resetPassword(token: string, password: string) {
-    return post('/auth/password/reset', { token, password }, config.passwordResetEnabled)
+  function resetPassword(token: string, password: string, turnstileToken?: string) {
+    return post('/auth/password/reset', { token, password, turnstileToken }, config.passwordResetEnabled)
   }
 
   /**
@@ -112,8 +119,8 @@ export function useAccountRecovery() {
    * any address it does not already know, so it cannot be used to put chosen
    * text in front of a stranger.
    */
-  function resendVerification(email: string, name = '') {
-    return post('/auth/email/resend', { email, name }, config.emailVerificationEnabled)
+  function resendVerification(email: string, name = '', turnstileToken?: string) {
+    return post('/auth/email/resend', { email, name, turnstileToken }, config.emailVerificationEnabled)
   }
 
   return { requestPasswordReset, resetPassword, verifyEmail, resendVerification }
@@ -127,6 +134,13 @@ export function useAccountRecovery() {
 function failureFor(cause: unknown): RecoveryResult {
   const status = (cause as { statusCode?: number, status?: number })?.statusCode
     ?? (cause as { status?: number })?.status
+  const message = (cause as { data?: { error?: string } })?.data?.error
+
+  // Checked before the link: a reset link is still good when only the
+  // security check failed, and sending the user for a new one is a dead end.
+  if (status === 400 && message?.startsWith(SECURITY_REJECTION_PREFIX)) {
+    return { ok: false, reason: 'security', message }
+  }
 
   // 404 is deliberately absent: a route that does not exist is a deployment
   // problem, and blaming the user's link for it sends them to fetch a fresh
@@ -135,7 +149,6 @@ function failureFor(cause: unknown): RecoveryResult {
     return { ok: false, reason: 'invalid-token', message: INVALID_TOKEN_MESSAGE }
   }
 
-  const message = (cause as { data?: { error?: string } })?.data?.error
   return {
     ok: false,
     reason: 'error',

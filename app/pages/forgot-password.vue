@@ -11,6 +11,7 @@ useHead({
 })
 
 const { requestPasswordReset } = useAccountRecovery()
+const { submitWithToken } = useTurnstile()
 const { remaining, isCoolingDown, start: startCooldown } = useCooldown()
 
 const email = ref('')
@@ -38,7 +39,7 @@ async function submit(address: string) {
   isSubmitting.value = true
 
   try {
-    const result = await requestPasswordReset(address)
+    const result = await submitWithToken((token) => requestPasswordReset(address, token))
 
     if (!result.ok) {
       noticeTone.value = result.reason === 'not-connected' ? 'warning' : 'error'
@@ -95,6 +96,8 @@ function editAddress() {
 
       <AuthNotice v-if="notice" :tone="noticeTone">{{ notice }}</AuthNotice>
 
+      <TurnstileWidget ref="turnstile" action="forgot-password" />
+
       <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting">
         {{ isSubmitting ? 'Mengirim…' : 'Kirim tautan reset' }}
       </AppButton>
@@ -133,6 +136,8 @@ function editAddress() {
           </li>
         </ul>
       </div>
+
+      <TurnstileWidget ref="turnstile" action="forgot-password" />
 
       <div class="flex flex-col gap-3 sm:flex-row">
         <AppButton
