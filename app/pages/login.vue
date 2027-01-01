@@ -17,6 +17,7 @@ useHead({
 })
 
 const { signInWithGoogle, signInWithEmail } = useAuth()
+const { isUnverified, submitWithToken } = useTurnstile()
 const route = useRoute()
 const hostname = import.meta.server
   ? useRequestHeaders(['host']).host?.split(':')[0] ?? ''
@@ -71,11 +72,8 @@ async function onSubmit() {
 
   isSubmitting.value = true
   try {
-    const result = await signInWithEmail(
-      form.email.trim(),
-      form.password,
-      form.remember,
-    )
+    const result = await submitWithToken((token) =>
+      signInWithEmail(form.email.trim(), form.password, form.remember, token))
     if (!result.ok) {
       submitReason.value = result.reason
       submitError.value = result.message
@@ -160,7 +158,9 @@ async function onSubmit() {
             Kirim ulang email verifikasi
           </NuxtLink>
 
-          <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting">
+          <TurnstileWidget ref="turnstile" action="login" />
+
+          <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting || isUnverified">
             {{ isSubmitting ? 'Menyiapkan akunmu…' : 'Masuk' }}
           </AppButton>
         </form>

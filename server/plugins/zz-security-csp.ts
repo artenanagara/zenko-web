@@ -103,13 +103,15 @@ function contentSecurityPolicy(nonce: string, devApi: string[]) {
     "form-action 'self'",
     // Google Analytics 4: gtag.js disisipkan plugin analytics.client.ts saat
     // runtime, jadi tidak ikut mendapat nonce dari render:html.
-    `script-src 'self' 'nonce-${nonce}' https://www.googletagmanager.com`,
+    // Cloudflare Turnstile (utils/turnstile.ts) sama: skripnya disisipkan saat
+    // runtime, dan widget-nya berjalan di iframe dari origin yang sama.
+    `script-src 'self' 'nonce-${nonce}' https://www.googletagmanager.com https://challenges.cloudflare.com`,
     "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     `img-src 'self' https: data: blob:${dev}`,
     `connect-src 'self' https://zenkoedu.id https://staging.zenkoedu.id https://marketing.zenkoedu.id https://marketing-staging.zenkoedu.id https://admin.zenkoedu.id https://admin-staging.zenkoedu.id https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com${dev}`,
-    "frame-src 'none'",
+    "frame-src https://challenges.cloudflare.com",
     'upgrade-insecure-requests',
   ].join('; ')
 }

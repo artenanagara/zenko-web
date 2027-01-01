@@ -11,6 +11,7 @@ useHead({
 })
 
 const { signInWithGoogle, registerWithEmail } = useAuth()
+const { isUnverified, submitWithToken } = useTurnstile()
 
 const form = reactive({
   name: '',
@@ -54,11 +55,8 @@ async function onSubmit() {
 
   isSubmitting.value = true
   try {
-    const result = await registerWithEmail(
-      form.name.trim(),
-      form.email.trim(),
-      form.password,
-    )
+    const result = await submitWithToken((token) =>
+      registerWithEmail(form.name.trim(), form.email.trim(), form.password, token))
     if (!result.ok) {
       submitError.value = result.message
       return
@@ -167,7 +165,9 @@ async function onSubmit() {
             {{ submitError }}
           </p>
 
-          <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting">
+          <TurnstileWidget ref="turnstile" action="register" />
+
+          <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting || isUnverified">
             {{ isSubmitting ? 'Memproses…' : 'Buat akun' }}
           </AppButton>
         </form>

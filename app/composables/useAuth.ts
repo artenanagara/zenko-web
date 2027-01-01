@@ -2,7 +2,7 @@ import type { User } from '#shared/types/user'
 
 let refreshPromise: Promise<void> | null = null
 
-export type EmailAuthFailure = 'invalid' | 'unverified' | 'duplicate' | 'error'
+export type EmailAuthFailure = 'invalid' | 'unverified' | 'duplicate' | 'security' | 'error'
 
 export type EmailLoginResult =
   | { ok: true, user: User }
@@ -53,12 +53,13 @@ export function useAuth() {
     email: string,
     password: string,
     remember: boolean,
+    turnstileToken?: string,
   ): Promise<EmailLoginResult> {
     try {
       const signedIn = await useApiFetch<User>('/auth/login', {
         baseURL: config.apiBase,
         method: 'POST',
-        body: { email, password, remember },
+        body: { email, password, remember, turnstileToken },
         credentials: 'include',
       })
       user.value = signedIn
@@ -73,6 +74,7 @@ export function useAuth() {
     name: string,
     email: string,
     password: string,
+    turnstileToken?: string,
   ): Promise<EmailRegistrationResult> {
     try {
       const marketingSessionKey = localStorage.getItem('zenko-marketing-session') || crypto.randomUUID()
@@ -88,6 +90,7 @@ export function useAuth() {
           utmMedium: localStorage.getItem('zenko-utm_medium') || '',
           utmCampaign: localStorage.getItem('zenko-utm_campaign') || '',
           marketingSessionKey,
+          turnstileToken,
         },
         credentials: 'include',
       })
