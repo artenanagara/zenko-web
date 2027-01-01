@@ -185,6 +185,12 @@ export default defineNuxtConfig({
       // GA4 Measurement ID. Override per environment with
       // NUXT_PUBLIC_ANALYTICS_MEASUREMENT_ID.
       analyticsMeasurementId: 'G-20Y9CGTQ0L',
+      // Cloudflare Turnstile site key for the auth forms (login, register,
+      // forgot/reset password, resend verification). Empty means off: no
+      // widget, no script, and no token sent. zenko-api holds the matching
+      // secret, so set the site key first and only then let the API require a
+      // token. Set per environment with NUXT_PUBLIC_TURNSTILE_SITE_KEY.
+      turnstileSiteKey: '',
       // Whether checkout may call POST /orders. How the resulting order is
       // actually paid is the server's decision — an iPaymu QRIS code, or the
       // manual QRIS channel where the buyer transfers to Zenko's static QR and

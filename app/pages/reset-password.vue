@@ -12,6 +12,7 @@ useHead({
 
 const route = useRoute()
 const { resetPassword } = useAccountRecovery()
+const { submitWithToken } = useTurnstile()
 
 type Status = 'form' | 'success' | 'invalid' | 'blocked'
 
@@ -54,7 +55,8 @@ async function onSubmit() {
 
   isSubmitting.value = true
   try {
-    const result = await resetPassword(token.value, form.password)
+    const result = await submitWithToken((turnstileToken) =>
+      resetPassword(token.value, form.password, turnstileToken))
 
     if (result.ok) {
       status.value = 'success'
@@ -121,6 +123,8 @@ async function onSubmit() {
       />
 
       <AuthNotice v-if="notice" :tone="noticeTone">{{ notice }}</AuthNotice>
+
+      <TurnstileWidget ref="turnstile" action="reset-password" />
 
       <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting">
         {{ isSubmitting ? 'Menyimpan…' : 'Simpan kata sandi' }}
