@@ -7,9 +7,9 @@ const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js*'
 
 /**
  * `pass` issues a token on every render and reset; `interactive` waits for
- * `solveChallenge`; `silent` never answers; `error` reports a failed challenge.
+ * `solveChallenge`; `error` reports a failed challenge.
  */
-type ChallengeMode = 'pass' | 'interactive' | 'silent' | 'error'
+type ChallengeMode = 'pass' | 'interactive' | 'error'
 
 interface WidgetOptions {
   'sitekey': string
@@ -17,7 +17,6 @@ interface WidgetOptions {
   'callback': (token: string) => void
   'error-callback': (code: string) => void
   'expired-callback': () => void
-  'before-interactive-callback': () => void
 }
 
 interface TurnstileStub {
@@ -107,7 +106,6 @@ function installStub(mode: ChallengeMode) {
       const options = widgets.get(id)
       if (!options) return
       if (mode === 'pass') issueToken(options)
-      if (mode === 'interactive') options['before-interactive-callback']()
       if (mode === 'error') options['error-callback']('300030')
     }, 0)
   }

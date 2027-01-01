@@ -20,7 +20,6 @@ export interface TurnstileOptions {
   'error-callback': (code: string) => boolean
   'expired-callback': () => void
   'unsupported-callback': () => void
-  'before-interactive-callback': () => void
 }
 
 export interface TurnstileApi {
