@@ -15,6 +15,7 @@ useHead({
 const route = useRoute()
 const { user } = useAuth()
 const { verifyEmail, resendVerification } = useAccountRecovery()
+const { isUnverified, submitWithToken } = useTurnstile()
 const { remaining, isCoolingDown, start: startCooldown } = useCooldown()
 
 /**
@@ -114,7 +115,8 @@ async function onResend() {
   isResending.value = true
 
   try {
-    const result = await resendVerification(address.value)
+    const result = await submitWithToken((token) =>
+      resendVerification(address.value, '', token))
 
     if (!result.ok) {
       noticeTone.value = result.reason === 'not-connected' ? 'warning' : 'error'
@@ -225,10 +227,12 @@ function readQuery(raw: unknown): string {
         </ul>
       </div>
 
+      <TurnstileWidget ref="turnstile" action="resend-verification" />
+
       <button
         type="button"
         class="inline-flex min-h-12 w-full items-center justify-center rounded-xs border border-line font-semibold transition-colors duration-200 ease-smooth hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-50"
-        :disabled="isCoolingDown || isResending"
+        :disabled="isCoolingDown || isResending || isUnverified"
         @click="onResend"
       >
         <template v-if="isResending">Mengirim…</template>

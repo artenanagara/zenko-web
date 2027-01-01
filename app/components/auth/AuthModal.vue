@@ -16,6 +16,7 @@ const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ signedIn: [] }>()
 
 const { signInWithGoogle, signInWithEmail } = useAuth()
+const { isUnverified, submitWithToken } = useTurnstile()
 
 const form = reactive({
   email: '',
@@ -65,8 +66,11 @@ async function onSubmit() {
 
   isSubmitting.value = true
   try {
-    const result = await signInWithEmail(form.email.trim(), form.password, form.remember)
+    const result = await submitWithToken((token) =>
+      signInWithEmail(form.email.trim(), form.password, form.remember, token))
     if (!result.ok) {
+      // Closed while waiting: the next open starts clean, so drop the error.
+      if (!open.value) return
       submitReason.value = result.reason
       submitError.value = result.message
       return
@@ -136,7 +140,9 @@ async function onSubmit() {
         Kirim ulang email verifikasi
       </NuxtLink>
 
-      <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting">
+      <TurnstileWidget ref="turnstile" action="login" />
+
+      <AppButton type="submit" size="lg" class="w-full" :disabled="isSubmitting || isUnverified">
         {{ isSubmitting ? 'Memproses…' : 'Masuk' }}
       </AppButton>
     </form>

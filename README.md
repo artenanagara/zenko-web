@@ -1,7 +1,14 @@
 # zenko-web
 
-Frontend untuk **Zenko**, marketplace paket try out (SKD/CPNS, BUMN, SNBT, TKA).
-Nuxt 4 + Tailwind CSS 4. Data katalog diambil dari [zenko-api](../zenko-api).
+Web app for **[Zenko](https://zenkoedu.id)**, an online practice and tryout marketplace in Indonesia (SKD/CPNS, BUMN, SNBT, TKA). Students buy and take tryout packages, tutors sell them, and admins run the platform.
+
+I designed and built it end to end with an AI-assisted workflow (Claude Code and Codex).
+
+**Live:** [zenkoedu.id](https://zenkoedu.id)
+
+**Stack:** Nuxt 4, Vue 3, TypeScript, Tailwind CSS 4, Playwright, GitHub Actions. The API is a separate Go (Fiber) service in a private repository.
+
+Dokumentasi teknis di bawah ini dalam Bahasa Indonesia.
 
 ## Menjalankan
 
@@ -54,6 +61,7 @@ environment `production`.
 | ------------------------- | ------------------------------ | ----------------------------------- |
 | `NUXT_PUBLIC_APP_VERSION` | versi dari `package.json`      | Versi build untuk diagnosis         |
 | `NUXT_PUBLIC_API_BASE`    | `http://localhost:8080/api/v1` | Base URL zenko-api                  |
+| `NUXT_PUBLIC_TURNSTILE_SITE_KEY` | kosong                  | Site key Cloudflare Turnstile untuk form akun; kosong = mati |
 
 Dibaca lewat `runtimeConfig.public` di `nuxt.config.ts`, jadi bisa diganti saat
 runtime tanpa build ulang.
@@ -64,13 +72,6 @@ Tidak ada fixture lokal: setiap halaman memanggil `zenko-api`. Data contoh
 untuk pengembangan berasal dari seed backend
 (`zenko-api/internal/store/seed.go`), jadi katalog di layar selalu mencerminkan
 apa yang benar-benar dilayani API.
-
-Tab urutan tetap berfungsi di mode ini: `sortMockPackages` menyalin logika
-`sortPackages` di service backend, jadi Pilihan/Terlaris/Terbaru menghasilkan
-urutan yang sama seperti API sungguhan.
-
-Defaultnya `false` supaya build produksi tidak pernah menyajikan fixture karena
-lupa mematikan flag.
 
 ## Login dan pendaftaran
 
@@ -94,8 +95,7 @@ dari `document.cookie`. `useAuth()` menanyakannya ke `/auth/me` — hanya di sis
 klien, lewat plugin `auth.client.ts`. Saat SSR cookie browser tidak tersedia di
 server Nuxt, dan menebaknya akan membuat header berkedip salah saat hydration.
 
-Login butuh zenko-api berjalan dengan kredensial Google terisi; mode mock tidak
-mencakup autentikasi.
+Login Google butuh zenko-api berjalan dengan kredensial Google terisi.
 
 ## Struktur
 
@@ -189,13 +189,6 @@ component class di file yang sama: `.dot-grid` (pola titik latar),
 
 ## Catatan
 
-- **Gambar** masih memakai URL Unsplash dan Pravatar dari seed backend.
-  Ganti sebelum produksi, dan pertimbangkan `<NuxtImg>` untuk optimasi.
-- **Form pencarian** belum memfilter apa-apa; endpoint `?q=` di backend sudah
-  siap dipakai.
-- **Menu mobile** belum ada — di bawah 768px link nav disembunyikan.
-- **Login/daftar dengan email** belum tersambung; hanya Google yang berfungsi.
-  Formulirnya memvalidasi input lalu mengarahkan pengguna ke tombol Google.
 - **Semua dashboard memakai data sungguhan.** Penjualan, pencairan, pembelian,
   moderasi paket, dan riwayat try out masing-masing punya endpoint di
   zenko-api; tidak ada lagi fixture lokal di mana pun.
