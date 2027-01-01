@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.0](https://github.com/artenanagara/zenko-web/compare/v0.35.0...v0.36.0) (2027-01-01)
+
+
+### Features
+
+* add Cloudflare Turnstile to the auth forms ([#122](https://github.com/artenanagara/zenko-web/issues/122)) ([356bd4a](https://github.com/artenanagara/zenko-web/commit/356bd4ab21e400c6bf872d2e45a03882c8ca83f7))
+
 ## [0.35.0](https://github.com/artenanagara/zenko-web/compare/v0.34.0...v0.35.0) (2026-12-17)
 
 
